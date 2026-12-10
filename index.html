@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mobica studio — Global Minds · Products brochure</title>
+<meta name="description" content="The mobica studio Global Minds collection — flip through the brochure and configure every product in 3D: styles, Mobica fabrics, leathers, woods and metals.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mobica studio">
+<meta property="og:title" content="mobica studio — Global Minds · Products brochure">
+<meta property="og:description" content="Flip through the brochure and configure every product in 3D with Mobica materials.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f4f3f0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1c1e;
+  --brand:#111113;
+  --red:#e2271c;
+  --mute:rgba(28,28,30,.56);
+  --line:rgba(28,28,30,.13);
+  --bg1:#f4f3f1;
+  --bg2:#dcdad6;
+  --glass:rgba(255,255,255,.66);
+  --W:400px; --H:566px;
+  --dur:900ms;
+  --top:64px; --bottom:112px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--bg2) 100%);
+  -webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+
+/* ---------- top bar ---------- */
+.top{position:fixed;left:0;right:0;top:0;height:var(--top);display:flex;align-items:center;justify-content:space-between;
+  padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));padding-top:env(safe-area-inset-top);z-index:30}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand b{font-weight:700;font-size:20px;letter-spacing:-.02em;color:var(--brand)}
+.brand b small{font-weight:400;font-size:11px;letter-spacing:.02em;margin-left:3px}
+.brand span{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.tools{display:flex;gap:8px}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s,transform .25s,opacity .25s}
+.ico:hover{background:#fff}
+.ico:active{transform:scale(.94)}
+.ico svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ico[disabled]{opacity:.3;pointer-events:none}
+
+/* ---------- stage ---------- */
+.stage{position:fixed;left:0;right:0;top:var(--top);bottom:var(--bottom);display:grid;place-items:center;perspective:calc(var(--W) * 5);
+  touch-action:pan-y;opacity:0;transform:translateY(10px) scale(.985);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.stage.ready{opacity:1;transform:none}
+.stage.go-next{cursor:e-resize}
+.stage.go-prev{cursor:w-resize}
+.wrap{position:relative;width:calc(var(--W)*2);height:var(--H)}
+.book{position:absolute;inset:0;transform-style:preserve-3d;transition:transform var(--dur) cubic-bezier(.5,.05,.25,1)}
+.floor{position:absolute;left:50%;top:0;height:var(--H);width:var(--W);transform:translateX(-50%);
+  box-shadow:0 34px 54px -26px rgba(20,20,22,.5),0 10px 18px -10px rgba(20,20,22,.25);transition:width var(--dur) cubic-bezier(.5,.05,.25,1);pointer-events:none}
+.sheet{position:absolute;left:50%;top:0;width:var(--W);height:var(--H);transform-origin:left center;transform-style:preserve-3d;transition:transform var(--dur) cubic-bezier(.5,.05,.25,1)}
+.sheet.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;overflow:hidden;background:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px rgba(28,28,30,.05)}
+.face.back{transform:rotateY(180deg)}
+.face img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.face::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(to right,rgba(20,20,22,.20),rgba(20,20,22,0) 6.5%)}
+.face.back::before{background:linear-gradient(to left,rgba(20,20,22,.20),rgba(20,20,22,0) 6.5%)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;background:linear-gradient(to right,rgba(10,10,12,0),rgba(10,10,12,.30))}
+.face.back::after{background:linear-gradient(to left,rgba(10,10,12,0),rgba(10,10,12,.30))}
+.sheet.flipping .face::after{animation:shade var(--dur) ease-in-out var(--d,0ms) both}
+@keyframes shade{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+
+/* ---------- single-page mode ---------- */
+.single{display:none;position:absolute;inset:0}
+body.is-single .wrap{width:var(--W)}
+body.is-single .book{display:none}
+body.is-single .single{display:block}
+body.is-single .floor{display:none}
+.track{position:absolute;left:50%;top:0;height:var(--H);display:flex;gap:28px;transition:transform .7s cubic-bezier(.35,.05,.2,1)}
+.pg{position:relative;width:var(--W);height:var(--H);flex:none;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(20,20,22,.10),0 14px 34px -12px rgba(20,20,22,.32);opacity:.5;transform:scale(.96);transition:opacity .6s,transform .6s}
+.pg.on{opacity:1;transform:none}
+.pg img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+
+/* ---------- 3D call-to-action on product pages ---------- */
+.cta{position:fixed;z-index:12;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;padding:9px 16px 9px 12px;border-radius:99px;
+  background:rgba(17,17,19,.86);color:#fff;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;white-space:nowrap;
+  box-shadow:0 10px 26px -10px rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .45s ease,background .25s,transform .25s}
+.cta.on{opacity:1;pointer-events:auto}
+.cta:hover{background:#000}
+.cta:active{transform:translate(-50%,-50%) scale(.96)}
+.cta svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.cta i{position:absolute;inset:-5px;border-radius:99px;border:1px solid rgba(17,17,19,.5);animation:ring 2.4s ease-out infinite;pointer-events:none}
+.cta.seen i{display:none}
+@keyframes ring{0%{transform:scale(.94);opacity:.9}70%{transform:scale(1.22);opacity:0}100%{opacity:0}}
+
+
+/* ---------- in-page 3D pop-up ---------- */
+.ipop{position:fixed;z-index:12;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.ipop.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .45s ease,visibility 0s}
+.ipop .bg{position:absolute;inset:0;background:#fff}
+.ipop canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;opacity:0;transition:opacity .45s}
+.ipop.ready canvas{opacity:1}
+.ipop canvas:active{cursor:grabbing}
+.ipop .ld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);border-top-color:var(--brand);animation:spin 1s linear infinite;transition:opacity .3s}
+.ipop.ready .ld{opacity:0}
+.ipop .ui{position:absolute;inset:0;pointer-events:none}
+.ipop.on .ui>*{pointer-events:auto}
+.ipop .pill{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px}
+.ipop .ptop{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.ipop .pb{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;transition:background .2s}
+.ipop .pb:hover{background:#fff}
+.ipop .pb svg{width:14px;height:14px;fill:none;stroke:var(--brand);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ipop .pdots{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 6px;max-height:calc(100% - 116px);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.ipop .pdots::-webkit-scrollbar{display:none}
+.ipop .pdots button{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);background-size:cover;background-position:center;transition:transform .2s,box-shadow .2s}
+.ipop .pdots button:hover{transform:scale(1.1)}
+.ipop .pdots button.open{box-shadow:0 0 0 2px var(--brand)}
+.ipop .ptray{position:absolute;left:8px;right:50px;bottom:8px;display:none;flex-direction:column;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden;z-index:2;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.ipop.hasbot .ptray{bottom:48px}
+.ipop .ptray.on{display:flex}
+.ipop .ptray .th{display:flex;align-items:center;gap:8px;padding:9px 10px 6px 12px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brand);flex:none}
+.ipop .ptray .th b{font-weight:500;white-space:nowrap}
+.ipop .ptray .th em{font-style:normal;color:var(--mute);letter-spacing:.04em;text-transform:none;font-size:11px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ipop .ptray .th button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ipop .ptray .th button:hover{background:#fff}
+.ipop .ptray .th button svg{width:12px;height:12px;stroke:var(--brand);fill:none;stroke-width:1.6;stroke-linecap:round}
+.ipop .ptray .swh{display:flex;flex-direction:column;min-height:0}
+.ipop .ptray .swh .tabs{padding:0 12px 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.ipop .ptray .swh .tabs button{white-space:nowrap;flex:none}
+.ipop .ptray .th{padding-bottom:4px}
+.ipop .ptray .tgrid{display:flex;overflow-x:auto;overflow-y:hidden;padding:2px 12px 10px;scrollbar-width:none}
+.ipop .ptray .tgrid::-webkit-scrollbar{display:none}
+.ipop .ptray .tgrid button{flex:none;width:34px;height:34px}
+.ipop canvas{transition:transform .28s ease}
+.ipop.tray canvas{transform:translateY(-62px)}
+.tabs{display:flex;gap:4px;padding:0 12px 6px;flex:none;flex-wrap:wrap}
+.tabs button{font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:99px;color:var(--mute);border:1px solid transparent;transition:background .2s}
+.tabs button span{opacity:.55;margin-left:3px;letter-spacing:0}
+.tabs button.on{color:var(--brand);border-color:var(--line);background:#fff}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;padding:4px 12px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.tgrid button{aspect-ratio:1;border-radius:7px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);background-size:cover;background-position:center;transition:transform .15s,box-shadow .15s}
+.tgrid button:hover{transform:scale(1.08)}
+.tgrid button.on{box-shadow:0 0 0 2px var(--brand)}
+.ipop .pbot{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ipop .pbot::-webkit-scrollbar{display:none}
+.ipop .pbot button{flex:none}
+.ipop .pbot button{height:32px;padding:0 11px;border-radius:99px;display:flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);white-space:nowrap;transition:background .2s,color .2s}
+.ipop .pbot button svg{width:24px;height:16px;fill:none;stroke:var(--brand);stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.ipop .pbot button.on{background:var(--brand);color:#fff}
+.ipop .pbot button.on svg{stroke:#fff}
+.ipop .pbot button svg+span{display:none}
+.ipop.wide .pbot button svg+span{display:inline}
+.ipop .pbot button.lid{padding:0 16px 0 12px}
+.ipop .pbot button.lid span{display:inline}
+.ipop .ptoast{position:absolute;left:8px;top:8px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brand);padding:7px 12px;opacity:0;transition:opacity .35s;white-space:nowrap;max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis}
+.ipop .ptoast.show{opacity:1}
+
+/* ---------- configurator ---------- */
+.conf{position:fixed;inset:0;z-index:45;display:none;background:radial-gradient(120% 90% at 50% 38%,#f7f6f4 0%,#dedcd8 100%)}
+.conf.on{display:block}
+.conf .cv{position:absolute;left:0;top:var(--top);bottom:0;right:300px}
+.conf canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;opacity:0;transition:opacity .5s}
+.conf.ready canvas{opacity:1}
+.conf canvas:active{cursor:grabbing}
+.conf .ld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);transition:opacity .3s}
+.conf.ready .ld{opacity:0;pointer-events:none}
+.conf .ld b{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);border-top-color:var(--brand);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.conf .tag{position:absolute;left:24px;bottom:22px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);background:var(--glass);border:1px solid var(--line);padding:6px 12px;border-radius:99px;pointer-events:none;opacity:0;transition:opacity .5s .3s}
+.conf.ready .tag{opacity:1}
+.conf.touched .tag{opacity:0;transition-delay:0s}
+.conf .head{position:absolute;left:24px;top:calc(var(--top) + 10px);pointer-events:none}
+.conf .head h1{font-weight:700;font-size:26px;letter-spacing:-.02em;color:var(--brand);line-height:1.05}
+.conf .head p{margin-top:6px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.conf .head p b{font-weight:500;color:var(--red)}
+.conf .panel{position:absolute;right:0;top:var(--top);bottom:0;width:300px;padding:14px 26px 30px;overflow-y:auto;border-left:1px solid var(--line);background:rgba(255,255,255,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.grp{margin-top:22px}
+.grp h3{font-weight:500;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline}
+.grp h3 em{font-style:normal;color:var(--brand);letter-spacing:.06em;text-transform:none;font-size:11px}
+.swh{margin-top:8px}
+.swh .tabs{padding:0 0 4px}
+.swh .tgrid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:8px;padding:6px 0 0;max-height:none;overflow:visible}
+.chips{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.chips button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.5);text-align:left;font-size:12.5px;transition:background .2s,border-color .2s}
+.chips button:hover{background:#fff}
+.chips button.on{border-color:var(--brand);background:#fff}
+.chips button svg{width:30px;height:20px;flex:none;fill:none;stroke:var(--brand);stroke-width:1.3;stroke-linejoin:round}
+.chips button span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.act{margin-top:12px;width:100%;padding:13px 16px;border-radius:99px;background:var(--brand);color:#fff;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .25s}
+.act:hover{background:#000}
+.act svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.note{margin-top:26px;font-size:11px;line-height:1.55;color:var(--mute)}
+.conf .cclose{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:51}
+.conf .cback{position:fixed;top:max(12px,env(safe-area-inset-top));left:22px;z-index:51;height:40px;display:flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.conf .cback svg{width:16px;height:16px;fill:none;stroke:var(--brand);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.nowebgl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:12px;color:var(--mute);line-height:1.6;display:none;max-width:300px}
+.conf.fail .nowebgl{display:block}
+.conf.fail .ld{display:none}
+
+/* ---------- bottom bar ---------- */
+.bottom{position:fixed;left:0;right:0;bottom:0;height:var(--bottom);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+.row{display:flex;align-items:center;gap:20px}
+.meta{min-width:230px;text-align:center}
+.meta .n{font-size:13px;font-weight:500;letter-spacing:.2em;color:var(--brand);font-variant-numeric:tabular-nums}
+.meta .n i{font-style:normal;color:var(--mute);font-weight:400}
+.meta .s{margin-top:3px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);min-height:14px;max-width:min(60vw,420px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticks{display:flex;gap:5px;align-items:center;height:14px}
+.tick{height:14px;display:grid;align-items:center;padding:0 1px}
+.tick::before{content:"";display:block;width:14px;height:2px;border-radius:2px;background:rgba(28,28,30,.2);transition:width .5s cubic-bezier(.3,.7,.2,1),background .3s}
+.tick:hover::before{background:rgba(28,28,30,.45)}
+.tick.on::before{width:30px;background:var(--brand)}
+.tick.has3d::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--red);margin-top:-14px;margin-left:5px}
+.tick{position:relative}
+body.is-single .tick::before{width:6px}
+body.is-single .tick.on::before{width:16px}
+body.is-single .tick.has3d::after{margin-left:1px}
+
+.side{position:fixed;top:50%;transform:translateY(-50%);z-index:20;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s,background .25s,transform .25s}
+.side:hover{background:#fff}
+.side svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.side.prev{left:max(18px,env(safe-area-inset-left))}
+.side.next{right:max(18px,env(safe-area-inset-right))}
+.side[disabled]{opacity:0;pointer-events:none}
+.hint{position:fixed;left:50%;bottom:calc(var(--bottom) - 6px);transform:translateX(-50%);font-size:11px;letter-spacing:.06em;color:var(--mute);z-index:25;pointer-events:none;opacity:0;transition:opacity .8s;white-space:nowrap}
+.hint.show{opacity:1}
+
+/* ---------- contents drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(20,20,22,.28);opacity:0;pointer-events:none;transition:opacity .35s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;left:0;right:0;bottom:0;z-index:41;background:rgba(247,246,244,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 0 calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .55s cubic-bezier(.25,.8,.25,1)}
+.drawer.on{transform:none}
+.drawer h2{font-weight:500;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--mute);padding:0 28px 14px}
+.strip{display:flex;gap:18px;overflow-x:auto;padding:4px 28px 6px;scrollbar-width:thin;scrollbar-color:rgba(28,28,30,.25) transparent}
+.item{flex:none;text-align:left;opacity:.82;transition:opacity .25s,transform .35s cubic-bezier(.3,.7,.2,1);position:relative}
+.item:hover{opacity:1;transform:translateY(-4px)}
+.item.on{opacity:1}
+.item .imgs{display:flex;height:128px;box-shadow:0 1px 2px rgba(20,20,22,.12),0 10px 22px -10px rgba(20,20,22,.4);outline:2px solid transparent;outline-offset:3px;transition:outline-color .3s}
+.item.on .imgs{outline-color:var(--brand)}
+.item img{height:128px;width:90px;object-fit:cover;display:block;background:#fff}
+.item .cap{margin-top:10px;font-size:11px;color:var(--ink);letter-spacing:.02em;white-space:nowrap}
+.item .cap em{font-style:normal;display:block;font-size:10px;letter-spacing:.2em;color:var(--mute);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.item .b3{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:8.5px;letter-spacing:.14em;padding:3px 6px;border-radius:99px;font-weight:600}
+
+/* ---------- zoom ---------- */
+.zoom{position:fixed;inset:0;z-index:50;background:#ecebe8;display:none}
+.zoom.on{display:block}
+.zscroll{position:absolute;inset:0;overflow:auto;cursor:grab;-webkit-overflow-scrolling:touch}
+.zscroll.drag{cursor:grabbing}
+.zin{display:flex;justify-content:center;align-items:flex-start;min-width:100%;padding:72px 28px 40px;gap:0;width:max-content}
+.zin img{display:block;width:min(1240px,calc(var(--W)*1.9));max-width:none;height:auto;background:#fff;box-shadow:0 18px 50px -20px rgba(20,20,22,.45);pointer-events:none}
+body.is-single .zin img{width:min(1240px,calc(var(--W)*2.3))}
+.zclose{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:51}
+.zlabel{position:fixed;top:max(14px,env(safe-area-inset-top));left:22px;z-index:51;height:40px;display:flex;align-items:center;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+
+@media (max-width:860px){
+  .conf .cv{right:0;bottom:44%;top:calc(var(--top) + 44px)}
+  .conf .panel{left:0;width:auto;top:auto;height:44%;border-left:0;border-top:1px solid var(--line);padding:4px 22px 30px}
+  .conf .head{position:fixed;left:22px;top:calc(var(--top) - 6px)}
+  .conf .head h1{font-size:19px}
+  .conf .head p{margin-top:3px;font-size:9px}
+  .conf .tag{left:16px;bottom:10px;font-size:8.5px}
+  .grp{margin-top:14px}
+  .chips{flex-direction:row;flex-wrap:wrap}
+  .chips button{flex:1 1 44%;padding:8px 10px;font-size:12px}
+  .chips button svg{width:24px;height:16px}
+}
+@media (max-width:720px){
+  .brand span{display:none}
+  .side{display:none}
+  .meta{min-width:150px}
+  :root{--bottom:104px}
+  .cta{padding:8px 13px 8px 10px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){:root{--dur:1ms}.stage{transition:none}.cta i{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><b>mobica.<small>studio</small></b><span>Global Minds · Products brochure</span></div>
+  <div class="tools">
+    <button class="ico" id="bContents" aria-label="Contents" title="Contents (C)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>
+    <button class="ico" id="bZoom" aria-label="Zoom in" title="Zoom (Z)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg></button>
+    <button class="ico" id="bFull" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<main class="stage" id="stage" aria-label="Brochure">
+  <div class="wrap" id="wrap">
+    <div class="floor" id="floor"></div>
+    <div class="book" id="book"></div>
+    <div class="single" id="single"><div class="track" id="track"></div></div>
+  </div>
+</main>
+
+<button class="side prev" id="bPrev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg></button>
+<button class="side next" id="bNext" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></svg></button>
+<div class="hint" id="hint">Click the page, swipe, or use ← →</div>
+
+<footer class="bottom">
+  <div class="row">
+    <button class="ico" id="bPrev2" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg></button>
+    <div class="meta"><div class="n" id="num">01</div><div class="s" id="sec">Cover</div></div>
+    <button class="ico" id="bNext2" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="ticks" id="ticks"></div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Contents" aria-hidden="true">
+  <h2>Contents</h2>
+  <div class="strip" id="strip"></div>
+</aside>
+
+<div class="zoom" id="zoom" aria-hidden="true">
+  <div class="zlabel" id="zlabel"></div>
+  <button class="ico zclose" id="zClose" aria-label="Close zoom"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="zscroll" id="zscroll"><div class="zin" id="zin"></div></div>
+</div>
+
+<section class="conf" id="conf" aria-hidden="true" aria-label="3D configurator">
+  <div class="cback"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg><span id="cbackTxt">Back to the brochure</span></div>
+  <button class="ico cclose" id="cClose" aria-label="Close 3D view"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="cv" id="cv">
+    <canvas id="ccanvas"></canvas>
+    <div class="head"><h1 id="cTitle"></h1><p id="cSub"></p></div>
+    <div class="ld"><b></b><span>Loading 3D model</span></div>
+    <div class="nowebgl">The 3D view needs WebGL, which this browser has turned off. Try another browser or device.</div>
+    <div class="tag" id="cTag">Drag to rotate · scroll to zoom</div>
+  </div>
+  <div class="panel" id="cPanel"></div>
+</section>
+
+<script src="vendor/materials.js?v=12"></script>
+<script>
+(function(){
+  'use strict';
+  var N = 50, SHEETS = 25, DUR = 900;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) DUR = 1;
+
+  /* Book pages: 1 = cover, 2-49 = the 24 brochure spreads split in halves, 50 = back cover.
+     Book page numbers match the printed page numbers. */
+  var SPREADS = ['Global Minds','Contents','Martin Ballendat','Francesco Favaretto','Simon Schossboeck',
+    'Synapso desk','Bridge desk','Tender sofa','Trio sofa','Trio sofa · office range','Laser armchairs','Laser office chairs',
+    'Stole armchair','Better Decision','Bloss chairs','Oasis chair','Sharko chairs','Omni chairs','Bond chairs','Nomado',
+    'Torro seat','Speedy Tower','Keko separator','Global Minds'];
+  var NAMES=['','Cover']; SPREADS.forEach(function(n){ NAMES.push(n); NAMES.push(n); }); NAMES.push('Back cover');
+  var SECTIONS = [
+    {name:'Cover',pages:[1]},{name:'Global Minds',pages:[2,3]},{name:'Contents',pages:[4,5]},{name:'The designers',pages:[6,7,8,9,10,11]},
+    {name:'Synapso desk',pages:[12,13],d3:1},{name:'Bridge desk',pages:[14,15],d3:1},{name:'Tender sofa',pages:[16,17],d3:1},{name:'Trio sofa',pages:[18,19,20,21],d3:1},
+    {name:'Laser armchairs',pages:[22,23],d3:1},{name:'Laser office chairs',pages:[24,25],d3:1},{name:'Stole armchair',pages:[26,27],d3:1},{name:'Better Decision',pages:[28,29],d3:1},{name:'Bloss chairs',pages:[30,31],d3:1},
+    {name:'Oasis chair',pages:[32,33],d3:1},{name:'Sharko chairs',pages:[34,35],d3:1},{name:'Omni chairs',pages:[36,37],d3:1},{name:'Bond chairs',pages:[38,39],d3:1},
+    {name:'Nomado',pages:[40,41],d3:1},{name:'Torro seat',pages:[42,43],d3:1},{name:'Speedy Tower',pages:[44,45],d3:1},{name:'Keko separator',pages:[46,47]},{name:'Back',pages:[48,49,50]}
+  ];
+  function secOf(p){ for (var i=0;i<SECTIONS.length;i++) if (SECTIONS[i].pages.indexOf(p)>-1) return i; return 0; }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function src(p){ return (single? 'pages/m-' : 'pages/page-')+pad(p)+'.jpg'; }
+  function thumb(p){ return 'pages/th-'+pad(p)+'.jpg'; }
+  function $(id){ return document.getElementById(id); }
+  function spreadPages(ff){ var out=[]; if(ff>=1) out.push(2*ff); if(ff<=SHEETS-1) out.push(2*ff+1); return out; }
+  function spreadName(ff){ var ps=spreadPages(ff).map(function(p){return NAMES[p];}); return (ps.length>1&&ps[0]!==ps[1])? ps.join(' · ') : ps[0]; }
+
+  var stage=$('stage'), wrap=$('wrap'), book=$('book'), floor=$('floor'), track=$('track');
+  var num=$('num'), sec=$('sec'), ticksEl=$('ticks'), hint=$('hint');
+  var bPrev=$('bPrev'), bNext=$('bNext'), bPrev2=$('bPrev2'), bNext2=$('bNext2');
+  var single=false, f=0, cur=1, W=400, H=566, RATIO=1.4142;
+
+  /* ----- build spread book ----- */
+  var sheets=[];
+  for (var i=1;i<=SHEETS;i++){
+    var s=document.createElement('div'); s.className='sheet';
+    var fr=document.createElement('div'); fr.className='face front';
+    var bk=document.createElement('div'); bk.className='face back';
+    var fi=document.createElement('img'), bi=document.createElement('img');
+    fi.alt='Page '+(2*i-1)+' — '+NAMES[2*i-1]; fi.draggable=false; fi.decoding='async';
+    bi.alt='Page '+(2*i)+' — '+NAMES[2*i];   bi.draggable=false; bi.decoding='async';
+    fr.appendChild(fi); bk.appendChild(bi); s.appendChild(fr); s.appendChild(bk);
+    book.appendChild(s); sheets.push({el:s,front:fi,back:bi,i:i,flipped:false,t:0});
+  }
+  var pgs=[];
+  for (var p=1;p<=N;p++){
+    var d=document.createElement('div'); d.className='pg';
+    var im=document.createElement('img'); im.alt='Page '+p+' — '+NAMES[p]; im.draggable=false; im.decoding='async';
+    d.appendChild(im); track.appendChild(d); pgs.push({el:d,img:im});
+  }
+  /* only a window of pages is kept decoded: phones (and the Claude app's web view) run out of memory otherwise */
+  var WIN=3, loadTimer=0;
+  function faceOf(p){ var sh=sheets[Math.ceil(p/2)-1]; return p%2? sh.front : sh.back; }
+  function loadPage(p){
+    if (p<1||p>N) return; var el=single? pgs[p-1].img : faceOf(p), want=src(p), other=single? faceOf(p) : pgs[p-1].img;
+    if (el.getAttribute('src')!==want) el.src=want;
+    if (other.getAttribute('src')) other.removeAttribute('src');
+  }
+  function unloadPage(p){ [faceOf(p),pgs[p-1].img].forEach(function(im){ if(im.getAttribute('src')) im.removeAttribute('src'); }); }
+  function loadAround(){
+    var base = single? cur : Math.max(1,2*f), keep={}, order=[];
+    for (var d=0; d<=2*WIN+1; d++){ order.push(base+d); if(d) order.push(base-d); }
+    order.forEach(function(p){ if(p>=1&&p<=N) keep[p]=1; });
+    for (var p=1;p<=N;p++) if(!keep[p]) unloadPage(p);
+    clearTimeout(loadTimer); var i=0;
+    (function step(){ while(i<order.length && (order[i]<1||order[i]>N)) i++; if(i>=order.length) return; loadPage(order[i++]); loadTimer=setTimeout(step,40); })();
+  }
+
+  /* ----- ticks ----- */
+  var tickEls=[];
+  function buildTicks(){
+    ticksEl.innerHTML=''; tickEls=[];
+    var count = single? N : SHEETS+1;
+    for (var i=0;i<count;i++){
+      (function(i){
+        var b=document.createElement('button'); b.className='tick';
+        var pg = single? i+1 : (i===0?1 : i===SHEETS?N : 2*i);
+        var lbl = single? NAMES[pg] : spreadName(i);
+        b.setAttribute('aria-label','Go to page '+pg+' — '+lbl); b.title = pad(pg)+' · '+lbl;
+        var ps = single? [pg] : spreadPages(i); if (ps.some(function(q){return !!CFG[q];})) b.classList.add('has3d');
+        b.addEventListener('click',function(e){ e.stopPropagation(); goPage(pg); });
+        ticksEl.appendChild(b); tickEls.push(b);
+      })(i);
+    }
+  }
+
+  /* ----- contents ----- */
+  var strip=$('strip'), items=[];
+  SECTIONS.forEach(function(S,si){
+    var b=document.createElement('button'); b.className='item';
+    var imgs='<div class="imgs">'+S.pages.slice(0,2).map(function(p){return '<img src="'+thumb(p)+'" alt="" loading="lazy">'}).join('')+'</div>';
+    var label = S.pages.length>1 ? pad(S.pages[0])+' – '+pad(S.pages[S.pages.length-1]) : pad(S.pages[0]);
+    b.innerHTML=imgs+(S.d3?'<span class="b3">3D</span>':'')+'<div class="cap"><em>'+label+'</em>'+S.name+'</div>';
+    b.addEventListener('click',function(){ goPage(S.pages[0]); closeDrawer(); });
+    strip.appendChild(b); items.push(b);
+  });
+
+  /* ----- sizing ----- */
+  function layout(){
+    var rect=stage.getBoundingClientRect();
+    var aw=window.innerWidth, ah=rect.height;
+    var wantSingle = !(aw>=1000 || (aw>=720 && aw/window.innerHeight>1.15));
+    var availW = wantSingle ? aw*0.94 : (aw-170)/2;
+    var availH = ah-34;
+    W = Math.floor(Math.max(180, Math.min(availH/RATIO, availW)));
+    H = Math.round(W*RATIO);
+    document.documentElement.style.setProperty('--W',W+'px');
+    document.documentElement.style.setProperty('--H',H+'px');
+    document.documentElement.style.setProperty('--dur',DUR+'ms');
+    if (wantSingle!==single){
+      if (wantSingle){ cur = f===0?1 : f===SHEETS?N : 2*f; }
+      else { f = Math.floor(cur/2); }
+      single=wantSingle; document.body.classList.toggle('is-single',single);
+      buildTicks(); loadAround();
+    }
+    render(true);
+  }
+
+  /* ----- render ----- */
+  function zFinal(i,fl){ return fl? i : 20-i; }
+  function render(instant){
+    var lbl, secName;
+    if (single){
+      track.style.transition = instant ? 'none' : '';
+      track.style.transform='translateX('+(-(W/2)-(cur-1)*(W+28))+'px)';
+      pgs.forEach(function(o,idx){ o.el.classList.toggle('on',idx+1===cur); });
+      lbl = pad(cur)+' <i>/ '+N+'</i>'; secName = NAMES[cur];
+      tickEls.forEach(function(t,i){ t.classList.toggle('on',i+1===cur); });
+      bPrev.disabled=bPrev2.disabled=(cur<=1); bNext.disabled=bNext2.disabled=(cur>=N);
+    } else {
+      var shift = f===0 ? -W/2 : f===SHEETS ? W/2 : 0;
+      book.style.transition = instant ? 'none' : '';
+      floor.style.transition = instant ? 'none' : '';
+      book.style.transform='translateX('+shift+'px)';
+      floor.style.width = ((f===0||f===SHEETS)? W : 2*W)+'px';
+      sheets.forEach(function(sh){
+        var fl = sh.i<=f;
+        if (instant){
+          sh.el.style.transition='none'; sh.el.style.transitionDelay='0ms';
+          sh.el.classList.toggle('flipped',fl); sh.el.style.zIndex=zFinal(sh.i,fl); sh.flipped=fl;
+          void sh.el.offsetWidth; sh.el.style.transition='';
+        }
+      });
+      var l=f>=1?2*f:0, r=f<=SHEETS-1?2*f+1:0;
+      lbl = (l&&r) ? pad(l)+' – '+pad(r)+' <i>/ '+N+'</i>' : pad(l||r)+' <i>/ '+N+'</i>';
+      secName = spreadName(f);
+      tickEls.forEach(function(t,i){ t.classList.toggle('on',i===f); });
+      bPrev.disabled=bPrev2.disabled=(f<=0); bNext.disabled=bNext2.disabled=(f>=SHEETS);
+    }
+    num.innerHTML=lbl; sec.textContent=secName;
+    ctaSync(instant?0:DUR+160);
+    var curSec = secOf(single?cur:(f===0?1:(f===SHEETS?N:2*f)));
+    items.forEach(function(it,i){ it.classList.toggle('on', i===curSec); });
+    try{ history.replaceState(null,'','#page-'+(single?cur:(f===0?1:(f===SHEETS?N:2*f)))); }catch(e){}
+  }
+  function setF(nf){
+    nf=Math.max(0,Math.min(SHEETS,nf)); if(nf===f) return;
+    var old=f, dir=nf>old?1:-1; f=nf;
+    sheets.forEach(function(sh){
+      var fl=sh.i<=f;
+      if (fl!==sh.flipped){
+        var order = dir>0 ? (sh.i-old-1) : (old-sh.i);
+        var delay = Math.min(order,6)*70;
+        sh.el.style.transitionDelay=delay+'ms';
+        sh.el.style.setProperty('--d',delay+'ms');
+        sh.el.style.zIndex = 60 + (dir>0? sh.i : 20-sh.i);
+        sh.el.classList.remove('flipping'); void sh.el.offsetWidth; sh.el.classList.add('flipping');
+        sh.el.classList.toggle('flipped',fl); sh.flipped=fl;
+        clearTimeout(sh.t);
+        sh.t=setTimeout(function(){ sh.el.classList.remove('flipping'); sh.el.style.zIndex=zFinal(sh.i,sh.flipped); sh.el.style.transitionDelay='0ms'; }, delay+DUR+40);
+      }
+    });
+    render(false); loadAround();
+  }
+  function setCur(p){ p=Math.max(1,Math.min(N,p)); if(p===cur) return; cur=p; render(false); loadAround(); }
+  function next(){ hideHint(); single? setCur(cur+1) : setF(f+1); }
+  function prev(){ hideHint(); single? setCur(cur-1) : setF(f-1); }
+  function goPage(p){ single? setCur(p) : setF(Math.floor(p/2)); }
+
+  /* ----- input ----- */
+  [bNext,bNext2].forEach(function(b){ b.addEventListener('click',next); });
+  [bPrev,bPrev2].forEach(function(b){ b.addEventListener('click',prev); });
+  var px=0,py=0,down=false;
+  function inUI(t){ return !!(t && t.closest && t.closest('.ipop,.cta,.conf')); }
+  stage.addEventListener('pointerdown',function(e){ if(e.button>0||inUI(e.target)) return; down=true; px=e.clientX; py=e.clientY; });
+  window.addEventListener('pointerup',function(e){
+    if(!down) return; down=false;
+    if(inUI(e.target)) return;
+    var dx=e.clientX-px, dy=e.clientY-py;
+    if (Math.abs(dx)>46 && Math.abs(dx)>Math.abs(dy)*1.2){ dx<0? next():prev(); return; }
+    if (Math.abs(dx)<10 && Math.abs(dy)<10 && stage.contains(e.target)){
+      var cx=window.innerWidth/2;
+      if (single){ e.clientX>cx? next():prev(); }
+      else if (f===0) next();
+      else if (f===SHEETS) prev();
+      else e.clientX>cx? next():prev();
+    }
+  });
+  stage.addEventListener('pointermove',function(e){
+    if (down||e.pointerType==='touch') return;
+    var cx=window.innerWidth/2, right = e.clientX>cx;
+    var canN = single? cur<N : f<SHEETS, canP = single? cur>1 : f>0;
+    var goN = (!single&&f===0) ? true : (!single&&f===SHEETS) ? false : right;
+    stage.classList.toggle('go-next', goN&&canN);
+    stage.classList.toggle('go-prev', !goN&&canP);
+  });
+  stage.addEventListener('dragstart',function(e){e.preventDefault()});
+  window.addEventListener('keydown',function(e){
+    if (confOn){ if(e.key==='Escape') closeConf(); return; }
+    if (zoomOn){ if(e.key==='Escape'||e.key==='z'||e.key==='Z') closeZoom(); return; }
+    switch(e.key){
+      case 'ArrowRight': case 'PageDown': case ' ': e.preventDefault(); next(); break;
+      case 'ArrowLeft':  case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': goPage(1); break;
+      case 'End': goPage(N); break;
+      case 'Escape': closeDrawer(); break;
+      case 'c': case 'C': toggleDrawer(); break;
+      case 'z': case 'Z': openZoom(); break;
+      case 'f': case 'F': toggleFull(); break;
+    }
+  });
+
+  /* ----- drawer ----- */
+  var drawer=$('drawer'), scrim=$('scrim');
+  function openDrawer(){ drawer.classList.add('on'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden','false'); ctaSync(0);
+    var on=strip.querySelector('.item.on'); if(on) try{ on.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
+  function closeDrawer(){ var was=drawer.classList.contains('on'); drawer.classList.remove('on'); scrim.classList.remove('on'); drawer.setAttribute('aria-hidden','true'); if(was) ctaSync(200); }
+  function toggleDrawer(){ drawer.classList.contains('on')? closeDrawer():openDrawer(); }
+  $('bContents').addEventListener('click',toggleDrawer);
+  scrim.addEventListener('click',closeDrawer);
+
+  /* ----- zoom ----- */
+  var zoom=$('zoom'), zin=$('zin'), zscroll=$('zscroll'), zoomOn=false;
+  function visiblePages(){ return single? [cur] : spreadPages(f); }
+  function openZoom(){
+    var ps=visiblePages(); zin.innerHTML='';
+    ps.forEach(function(p){ var im=document.createElement('img'); im.src='pages/page-'+pad(p)+'.jpg'; im.alt='Page '+p; zin.appendChild(im); });
+    $('zlabel').textContent = ps.length>1 ? 'Pages '+pad(ps[0])+' – '+pad(ps[1]) : 'Page '+pad(ps[0]);
+    zoom.classList.add('on'); zoom.setAttribute('aria-hidden','false'); zoomOn=true; closeDrawer(); ctaSync(0);
+    requestAnimationFrame(function(){ zscroll.scrollLeft=(zscroll.scrollWidth-zscroll.clientWidth)/2; zscroll.scrollTop=0; });
+  }
+  function closeZoom(){ zoom.classList.remove('on'); zoom.setAttribute('aria-hidden','true'); zoomOn=false; ctaSync(DUR>10?200:0); }
+  $('bZoom').addEventListener('click',openZoom);
+  $('zClose').addEventListener('click',closeZoom);
+  var zd=false,zx=0,zy=0,zl=0,zt=0;
+  zscroll.addEventListener('pointerdown',function(e){ if(e.pointerType==='touch') return; zd=true; zx=e.clientX; zy=e.clientY; zl=zscroll.scrollLeft; zt=zscroll.scrollTop; zscroll.classList.add('drag'); zscroll.setPointerCapture(e.pointerId); });
+  zscroll.addEventListener('pointermove',function(e){ if(!zd) return; zscroll.scrollLeft=zl-(e.clientX-zx); zscroll.scrollTop=zt-(e.clientY-zy); });
+  zscroll.addEventListener('pointerup',function(){ zd=false; zscroll.classList.remove('drag'); });
+
+  /* ----- full screen ----- */
+  var bFull=$('bFull');
+  if (!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)) bFull.style.display='none';
+  function toggleFull(){
+    try{
+      if (document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+      else { var r=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen; var p=r.call(document.documentElement); if(p&&p.catch) p.catch(function(){}); }
+    }catch(e){}
+  }
+  bFull.addEventListener('click',toggleFull);
+
+  var hintGone=false;
+  try{ if (matchMedia('(pointer:coarse)').matches){ hint.textContent='Swipe to turn the page'; $('cTag').textContent='Drag to rotate · pinch to zoom'; } }catch(e){}
+  function hideHint(){ hintGone=true; hint.classList.remove('show'); }
+  function readHash(){ var m=/^#page-(\d+)$/.exec(location.hash||''); if(!m) return 0; var p=parseInt(m[1],10); return (p>=1&&p<=N)?p:0; }
+  window.addEventListener('hashchange',function(){
+    var p=readHash(); if(!p) return;
+    var curPage = single? cur : (f===0?1:f===SHEETS?N:2*f);
+    if (p!==curPage && !(!single && (p===curPage+1))) goPage(p);
+  });
+
+  /* =====================================================================
+     3D configurators
+     ===================================================================== */
+  var FABRICS=[['Light grey','#b9b5ae'],['Charcoal','#45464a'],['Mobica orange','#d9622b'],['Forest green','#5a7566'],['Petrol','#3e5f70'],['Sand','#cbb48f']].map(function(o){ return [o[0],o[1],{fabric:true,rough:1}]; });
+  var SCREENS=[['Mist','#aeb3ae'],['Graphite','#56585c'],['Moss','#6e8170'],['Dune','#c9bca2']].map(function(o){ return [o[0],o[1],{fabric:true,rough:1}]; });
+  var LEATHERS=[['Burgundy leather','#5c1f26'],['Brown leather','#6e3f2c'],['Black leather','#1d1b1a'],['Cognac leather','#9a5a32']].map(function(o){ return [o[0],o[1],{leather:true,rough:0.5}]; });
+  var UPH=FABRICS.concat(LEATHERS);
+  var PLASTIC=function(list){ return list.map(function(o){ return [o[0],o[1],{rough:0.42}]; }); };
+  var BASES=[['Black','#1a1a1a',{metal:0.4,rough:0.45}],['Aluminium','#b8b9bb',{metal:1,rough:0.32}],['Chrome','#d9d9db',{metal:1,rough:0.12}],['White','#e8e6e2',{metal:0.1,rough:0.4}]];
+  var BLOSSOPT=[['Black mesh','#262626',{mesh:'fine'}],['Grey mesh','#8d8d8f',{mesh:'fine'}],['Cream mesh','#e4ddcd',{mesh:'fine'}],['Red fabric','#b8322a',{fabric:true,rough:1}],['Grey fabric','#8e8b86',{fabric:true,rough:1}],['Blue fabric','#3e5f70',{fabric:true,rough:1}],['Black fabric','#2a2a2c',{fabric:true,rough:1}]];
+  var MESHOPT=function(kind){ return [['Black mesh','#262626'],['Grey mesh','#8d8d8f'],['Cream mesh','#e4ddcd'],['Taupe mesh','#a39a90']].map(function(o){ return [o[0],o[1],{mesh:kind}]; }); };
+  var FRAMES=[['Black','#1a1a1a',{metal:0.4,rough:0.45}],['Aluminium','#b8b9bb',{metal:1,rough:0.32}],['White','#e8e6e2',{metal:0.1,rough:0.4}]];
+  var TOPS=[['Dark Walnut','#ffffff',{wood:'walnut',rough:0.42},'vendor/wood_walnut.jpg'],['Sorento White','#ffffff',{wood:'sorento',rough:0.45},'vendor/wood_sorento.jpg'],['White','#efede8',{rough:0.38}]];
+  var MAT={}; MATLIB.forEach(function(m){ MAT[m.id]=m; });
+  function mopt(id){ var m=MAT[id], f;
+    if(m.fam==='fabric') f=m.map?{color:'#ffffff',map:m.map,nrm:'fabric',rough:1,fam:'Fabric'}:{color:m.col,fabric:true,rough:1,fam:'Fabric'};
+    else if(m.fam==='leather') f=m.map?{color:'#ffffff',map:m.map,nrm:'leather',rough:0.72,rmap:false,metal:0,env:0.65,nscale:0.4,fam:'Leather'}:{color:m.col,leather:true,rough:0.72,rmap:false,metal:0,env:0.65,nscale:0.4,fam:'Leather'};
+    else if(m.fam==='wood') f=m.map?{color:'#ffffff',map:m.map,rough:0.42,fam:'Wood'}:{color:m.col,rough:0.4,fam:'Wood'};
+    else f={color:m.col,metal:(m.id==='m_white'||m.id==='m_off_white_540')?0.45:1,rough:0.36,fam:'Metal'};
+    return [m.n+(m.c?' · '+m.c:''),m.col,f,(m.map||m.fam!=='metal')?'vendor/mat/th/'+m.id+'.jpg':null,m.id]; }
+  function mfam(f){ return MATLIB.filter(function(m){return m.fam===f;}).map(function(m){return mopt(m.id);}); }
+  var MFAB=mfam('fabric'), MLEA=mfam('leather'), MWOOD=mfam('wood'), MMET=mfam('metal').concat([['Chrome','#d9d9db',{color:'#e6e6e6',metal:1,rough:0.12,fam:'Metal'},null,'m_chrome']]);
+  var UPH2=MFAB.concat(MLEA);
+  var REGMESH=[['Black','#262626'],['Graphite','#5a5c5e'],['Grey','#8d8d8f'],['Off-white','#d8d3c7'],['Navy','#2f3a52'],['Petrol','#2f5f6a'],['Burgundy','#6b2630'],['Olive','#6b6b47']].map(function(o){ return [o[0]+' mesh',o[1],{mesh:'fine',fam:'Mesh'}]; });
+  var BDM=function(n,c,t,m){ return [n,c,{tex:'mat/'+t+'.jpg',mesh:m,color:'#ffffff',nrm:'none',rough:0.9,fam:'Mesh'},'vendor/mat/th/'+t+'.jpg',t]; };
+  var BDMESH=[BDM('Stripe mesh · Black','#2a2a2a','bd_stripe_black','bdstripe'),BDM('Stripe mesh · Off-white','#e6e2d4','bd_stripe_white','bdstripe'),BDM('Grid mesh · Black','#2a2a2a','bd_grid_black','bdgrid'),BDM('Grid mesh · Off-white','#b4b0a8','bd_grid_white','bdgrid')];
+  var BLKMESH=[['Black mesh','#262626',{mesh:'fine',fam:'Mesh'}]];
+  var BDSEAT=[mopt('f_off_white_koya_01'),['Black','#1f1f1f',{fabric:true,rough:1,fam:'Fabric'}]];
+  var BDPL=PLASTIC([['Off-white','#e9e5dc'],['Black','#1f1f1f']]);
+  var BDBASE=[['Off-white','#e9e5dc',{metal:0.4,rough:0.42,fam:'Metal'}],['Black','#1f1f1f',{metal:0.7,rough:0.4,fam:'Metal'}]];
+  var ICON_SOFA='<svg viewBox="0 0 30 20"><path d="M4 9v7h22V9M4 16v2M26 16v2M7 9V5h16v4M4 9h22"/></svg>';
+  var ICON_ONE='<svg viewBox="0 0 30 20"><path d="M4 9v7h22V9M4 16v2M26 16v2M7 9V5h16v4M4 9h22M23 5v11"/></svg>';
+  var ICON_TWO='<svg viewBox="0 0 30 20"><path d="M4 9v7h22V9M4 16v2M26 16v2M7 9V5h16v4M4 9h22M23 5v11M7 5v11"/></svg>';
+  var ICON_COMB='<svg viewBox="0 0 30 20"><path d="M3 12v5h24v-5M3 17v2M27 17v2M5 12V2h20v10M3 12h24M15 2v10"/></svg>';
+  var CFG={
+    13:{key:'synapso',title:'Synapso desk',designer:'Martin Ballendat',models:{main:'synapso'},dir:[-0.95,0.5,-0.75],
+       groups:[{t:'Top finish',role:'TOP',opts:MWOOD,def:'w_dark_walnut_461'},{t:'Legs',role:'METAL',opts:MMET,def:'m_black_9005'}],
+       note:'Top and drawers in the Mobica wood finishes; legs in the powder-coat metal colours.'},
+    15:{key:'bridge',title:'Bridge desk',designer:'Francesco Favaretto',models:{main:'bridge'},lid:true,
+       groups:[{t:'Top finish',role:'TOP',opts:MWOOD.concat(MMET),def:'w_dark_walnut_461'},{t:'Frame & storage',role:'METAL',opts:MMET,def:'m_black_9005'}],
+       note:'The top is hinged: open it to reveal the hidden storage tray for notebooks, cables and stationery.'},
+    17:{key:'tender',title:'Tender sofa',designer:'Francesco Favaretto',box:[0.03,0.31,0.94,0.645],
+       variants:[{n:'1 seat',s:'Single module',m:'tender_1'},{n:'2 seat',s:'Two-seat module',m:'tender_2'},{n:'Oval',s:'Oval pouf',m:'tender_oval'},{n:'V shape',s:'V-shaped pouf',m:'tender_v'},{n:'Sofa',s:'Sofa with backrest',m:'tender_sofa'}],
+       groups:[{t:'Upholstery',role:'FAB',opts:UPH2,def:'l_burgundy_m003c_17'},{t:'Top band',role:'FAB2',opts:UPH2,def:'l_burgundy_m003c_17'}],
+       note:'Five Tender shapes from one family. Modules combine freely into flowing group seating or standalone pieces.'},
+    19:{key:'trio',title:'Trio sofa',designer:'Francesco Favaretto',
+       variants:[{n:'Sofa',s:'Open two-seater',m:'trio_sofa',i:ICON_SOFA},{n:'One corner',s:'Single armrest',m:'trio_one',i:ICON_ONE},{n:'Two corners',s:'Enclosed seat',m:'trio_two',i:ICON_TWO},{n:'Combined',s:'Twin lounge with screens',m:'trio_combined',i:ICON_COMB}],
+       groups:[{t:'Fabric',role:'FAB',opts:MFAB,def:'f_light_gray_koya_10'},{t:'Separate fabric',role:'FAB2',opts:MFAB,def:'f_dark_gray_koya_12',only:'trio_combined'},{t:'Legs & frame',role:'METAL',opts:MMET,def:'m_black_9005'}],
+       note:'Four Trio styles from the same system. Switch between them, then choose the fabric and frame.'},
+    23:{key:'laserarm',title:'Laser armchairs',designer:'Francesco Favaretto',box:[0.03,0.125,0.94,0.83],
+       variants:[{n:'High enclosed',s:'Wrap-around high back',m:'laserarm_enclosed'},{n:'High open',s:'High back, open sides',m:'laserarm_highopen'},{n:'Low open',s:'Low back, open sides',m:'laserarm_lowopen'}],
+       groups:[{t:'Seat',role:'FAB',opts:UPH2,def:'l_light_beige_m003c_11'},{t:'Back',role:'FAB2',opts:UPH2,def:'f_watch_cafe_gray_tx_769_0805'},{t:'Base',role:'METAL',opts:MMET,def:'m_terracotta_3012'}],
+       note:'Sculpted back shell, plush seat and a swivel disc base. Choose the seat, the back and the base colour.'},
+    25:{key:'laseroff',title:'Laser office chairs',designer:'Francesco Favaretto',box:[0.03,0.36,0.94,0.595],
+       variants:[{n:'High back',s:'Executive, with headrest',m:'laseroff_high'},{n:'Medium back',s:'Task height',m:'laseroff_med'},{n:'Low back',s:'Meeting height',m:'laseroff_low'}],
+       groups:[{t:'Upholstery',role:'FAB',opts:UPH2,def:'f_light_gray_koya_10'},{t:'Shell trim',role:'FAB2',opts:MLEA,def:'l_forest_green_m003c_10'},{t:'Base',role:'METAL',opts:MMET,def:'m_black_9005'}],
+       note:'Three back heights on the same 4-star swivel base. The leather trim wraps the shell edge.'},
+    27:{key:'stole',title:'Stole armchair',designer:'Simon Schoßböck',box:[0.03,0.28,0.94,0.675],dir:[0.55,0.42,1],models:{main:'stole'},
+       groups:[{t:'Back',role:'FAB2',opts:[['Houndstooth','#ffffff',{tex:'houndstooth.png',rough:1,fam:'Fabric'},'vendor/houndstooth.png']].concat(UPH2),def:0},{t:'Seat',role:'FAB',opts:[['Bouclé beige','#d6cbbb',{fabric:true,rough:1,fam:'Fabric'}]].concat(UPH2),def:0},{t:'Frame',role:'METAL',opts:MMET,def:'m_terracotta_3012'}],
+       note:'A draped houndstooth back over a soft bouclé seat, carried by a slim terracotta steel frame, as in the brochure.'},
+    29:{key:'bd',title:'Better Decision',designer:'Simon Schoßböck',box:[0.03,0.36,0.94,0.595],
+       variants:[{n:'High back',s:'With castors',m:'bd_high'},{n:'Low back',s:'With castors',m:'bd_low'},{n:'High · glides',s:'Visitor base',m:'bd_high_glide'},{n:'Low · glides',s:'Visitor base',m:'bd_low_glide'}],
+       groups:[{t:'Back mesh',role:'MESH',opts:BDMESH,def:0},{t:'Seat',role:'FAB',opts:BDSEAT,def:0},{t:'Frame',role:'FAB2',opts:BDPL,def:0},{t:'Legs & mechanism',role:'METAL',opts:BDBASE,def:1}],
+       note:'Translucent back in two mesh weaves, stripe or grid, in off-white or black; seat and frame in the same two colours.'},
+    31:{key:'bloss',title:'Bloss chairs',designer:'Martin Ballendat',box:[0.03,0.125,0.94,0.83],
+       variants:[{n:'High back',s:'Executive model',m:'bloss_high'},{n:'Low back',s:'Employee model',m:'bloss_low'},{n:'High · arms',s:'High back, fixed armrests',m:'bloss_high_arm'},{n:'Low · arms',s:'Low back, fixed armrests',m:'bloss_low_arm'}],
+       groups:[{t:'Back',role:'MESH',opts:BLKMESH.concat(MFAB),def:0},{t:'Seat',role:'MESH2',opts:BLKMESH.concat(MFAB),def:0},{t:'Frame',role:'FAB2',opts:PLASTIC([['White','#f2f0ec'],['Black','#1f1f1f'],['Grey','#8b8b8d']]),def:0},{t:'Base',role:'METAL',opts:MMET,def:'m_silver_9006'}],
+       note:'Black translucent mesh or the Bloss Cover in any Mobica fabric, chosen separately for the back and the seat.'},
+    33:{key:'oasis',title:'Oasis chair',designer:'Martin Ballendat',box:[0.03,0.36,0.94,0.595],
+       variants:[{n:'High back',s:'Lounge-height wing back',m:'oasis_high'},{n:'High + pad',s:'With writing tablet',m:'oasis_high_wp'},{n:'Low back',s:'Task chair',m:'oasis_low'},{n:'Lounge',s:'4-star glide base',m:'oasis_lounge'},{n:'Stool',s:'Counter height',m:'oasis_stool'}],
+       groups:[{t:'Shell',role:'FAB2',opts:MFAB,def:'f_watch_cafe_gray_tx_769_0805'},{t:'Mesh',role:'MESH',opts:[['Black mesh','#262626',{mesh:'fine',fam:'Mesh'}],['Grey mesh','#8d8d8f',{mesh:'fine',fam:'Mesh'}]],def:0},{t:'Seat',role:'FAB',opts:UPH2,def:'l_camel_m003c_07'},{t:'Base',role:'METAL',opts:MMET,def:'m_silver_9006'}],
+       note:'Organic shell with a breathable mesh back and a cushioned seat. Five bases, from the wing-back lounge to the counter stool.'},
+    35:{key:'sharko',title:'Sharko chairs',designer:'Martin Ballendat',box:[0.03,0.125,0.94,0.83],
+       variants:[{n:'With pad',s:'360° writing pad',m:'sharko_wp'},{n:'Without pad',s:'Plain shell',m:'sharko_plain'}],
+       groups:[{t:'Shell',role:'FAB2',opts:PLASTIC([['White','#f2f0ec'],['Blue','#2f7fc1'],['Red','#c8372d'],['Black','#1f1f1f']]),def:0},{t:'Seat',role:'FAB',opts:UPH2,def:'f_orange_koya_28'},{t:'Base',role:'METAL',opts:MMET,def:'m_white'}],
+       note:'One sleek shell with a rotating writing pad for left- or right-handed use. Shell colours as in the range: white, blue, red and black.'},
+    37:{key:'omni',title:'Omni chairs',designer:'Simon Schoßböck',box:[0.03,0.38,0.94,0.575],
+       variants:[{n:'4 legs',s:'Metal legs',m:'omni_legs'},{n:'Wooden legs',s:'Solid wood legs',m:'omni_wood'},{n:'Sled',s:'U-shape metal frame',m:'omni_sled'},{n:'Stool',s:'Counter height',m:'omni_stool'},{n:'Castors',s:'5-star base, plastic shell',m:'omni_cast_plastic'},{n:'Castors · seat',s:'5-star base, upholstered seat',m:'omni_cast_seat'},{n:'Castors · leather',s:'5-star base, upholstered shell',m:'omni_cast_leather'}],
+       groups:[{t:'Shell',role:'FAB2',opts:PLASTIC([['Mustard','#e0a81c'],['White','#f2f0ec'],['Grey','#8b8b8d'],['Navy','#2f3f55'],['Red','#c8372d'],['Black','#1f1f1f']]),def:0},{t:'Seat',role:'FAB',opts:MLEA.concat(MFAB),def:'l_beige_mb010'},{t:'Back',role:'FAB3',opts:MLEA.concat(MFAB),def:'l_dark_beige_mb009',only:'omni_cast_leather'},{t:'Legs',role:'METAL',opts:MMET,def:'m_chrome'},{t:'Wood',role:'TOP',opts:MWOOD,def:'w_light_massive',only:'omni_wood'}],
+       note:'One shell, seven bases. The plastic shell takes the Shell colour; the fully upholstered version has separate Seat and Back leathers.'},
+    39:{key:'bond',title:'Bond chairs',designer:'Simon Schoßböck',box:[0.03,0.14,0.94,0.815],
+       variants:[{n:'4 legs',s:'Stacking chair',m:'bond_default'},{n:'4 legs · arms',s:'With armrests',m:'bond_arm'},{n:'4 legs · pad',s:'With writing pad',m:'bond_wp'},{n:'Castors · arms',s:'Mobile, with armrests',m:'bond_cast_arm'},{n:'Castors · pad',s:'Mobile, with writing pad',m:'bond_cast_wp'}],
+       groups:[{t:'Seat & back',role:'MESH',opts:BLKMESH.concat(MFAB),def:0},{t:'Frame',role:'FAB2',opts:PLASTIC([['White','#f2f0ec'],['Black','#1f1f1f'],['Grey','#8b8b8d']]),def:0},{t:'Legs',role:'METAL',opts:MMET,def:'m_silver_9006'}],
+       note:'One-piece seat and back in black translucent mesh or any Mobica fabric, on a slim aluminium frame; with armrests, writing pad or castors.'},
+    41:{key:'nomado',title:'Nomado range',designer:'Francesco Favaretto',box:[0.03,0.32,0.94,0.635],dir:[0.7,0.42,1],
+       variants:[{n:'Screen',s:'Mobile screen unit with fold-out desk',m:'nomado_screen',a:1},{n:'Single desk & shelf',s:'Desk and shelf on one side',m:'nomado_single',a:1},{n:'Double desk & shelf',s:'Desks and shelves on both sides',m:'nomado_double',a:1},
+                 {n:'Acoustic separator',s:'Sound-absorbing panel',m:'nomado_acoustic'},{n:'White board',s:'Writable panel',m:'nomado_whiteboard'},{n:'High desk',s:'Fold-out desk, 1840 mm',m:'nomado_high',a:1},{n:'Low desk',s:'Fold-out desk, 1360 mm',m:'nomado_low',a:1}],
+       lidT:['Fold the desk away','Fold out the desk'],lidH:'Fold-out desk',lid:true,
+       groups:[{t:'Frame',role:'FAB2',opts:PLASTIC([['White','#f2f0ec'],['Black','#1f1f1f'],['Red','#b8262c'],['Grey','#8b8b8d'],['Petrol','#2f5f6a']]),def:1},
+               {t:'Desk & shelves',role:'FAB3',opts:PLASTIC([['White','#f4f3ef'],['Light grey','#c9c9c7'],['Black','#1f1f1f'],['Red','#b8262c']]),def:0,only:['nomado_screen','nomado_single','nomado_double','nomado_high','nomado_low']},
+               {t:'Acoustic panel',role:'FAB',opts:MFAB,def:'f_light_gray_koya_10',only:'nomado_acoustic'},
+               {t:'Frame metal',role:'METAL',opts:MMET,def:'m_silver_9006'}],
+       note:'Mobile room-in-room units on a slim steel frame: screen, desks with fold-out tops, shelves, acoustic separator and white board. Tap the desk button to fold the top.'},
+    43:{key:'torro',title:'Torro seat range',designer:'Francesco Favaretto',box:[0.03,0.34,0.94,0.615],dir:[0.75,0.42,1],
+       variants:[{n:'Torro seat',s:'Single shell on castors',m:'torro_single'},{n:'Torro station',s:'Wave bench with two seats',m:'torro_bench'}],
+       groups:[{t:'Shell',role:'FAB2',opts:PLASTIC([['Orange','#e2742b'],['Yellow','#d9c81c'],['Grey','#8f8f8d']]),def:0},{t:'Station',role:'WHITE',opts:PLASTIC([['Grey','#8f8f8d'],['Orange','#e2742b'],['Yellow','#d9c81c']]),def:0,only:'torro_bench'}],
+       note:'Rotomoulded polyethylene shells in orange, yellow or grey, on castors; the station bench shelters two seats.'},
+    45:{key:'speedy',title:'Speedy Tower',designer:'Francesco Favaretto',box:[0.03,0.3,0.94,0.655],dir:[0.7,0.35,1],
+       variants:[{n:'Ø 60 top',s:'600 mm glass top',m:'speedy_60'},{n:'Ø 36 top',s:'360 mm glass top',m:'speedy_36'}],
+       groups:[{t:'Colour',role:'FAB2',opts:PLASTIC([['White','#f1f0ec'],['Off-white','#d9d1c4'],['Terracotta','#c9704f'],['Kashmir','#b7575a'],['Gray','#6f7072'],['Light green','#7fbfb4'],['Olive','#6b6b47'],['Copper','#5a3f35']]),def:2}],
+       note:'Charging tower in moulded polyethylene with a glass top, 674 mm high; eight colours.'}
+  };
+  CFG[13].box=[0.03,0.125,0.94,0.83]; CFG[15].box=[0.03,0.27,0.94,0.685]; CFG[19].box=[0.03,0.125,0.94,0.83];
+  CFG[13].dir=[-0.95,0.5,-0.75];
+  var DEFDIR=[0.62,0.46,0.95], VER='19';
+  var conf=$('conf'), cv=$('cv'), cPanel=$('cPanel'), confOn=false, modelCache={}, curCfg=null, choice={};
+  var VO={canvas:$('ccanvas'),viewer:null,state:0,model:'',root:conf}, VI=null;
+  function el(tag,cls,parent,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; if(parent) parent.appendChild(e); return e; }
+  function pageImg(p){ if(single) return pgs[p-1].img; var sh=sheets[Math.ceil(p/2)-1]; return p%2? sh.front : sh.back; }
+  function finishOf(cfg,g){ var o=g.opts[choice[cfg.key+':'+g.role]||0]; var fin={color:o[1]}; if(o[2]) for(var k in o[2]) fin[k]=o[2][k]; return fin; }
+  function defIdx(g){ if(typeof g.def==='string'){ for(var i=0;i<g.opts.length;i++) if(g.opts[i][4]===g.def) return i; return 0; } return g.def||0; }
+  function initChoices(cfg){ cfg.groups.forEach(function(g){ if(choice[cfg.key+':'+g.role]==null) choice[cfg.key+':'+g.role]=defIdx(g); }); }
+  function modelName(cfg){ return cfg.variants? cfg.variants[choice[cfg.key+':var']||0].m : cfg.models.main; }
+
+  /* --- viewer plumbing shared by the in-page pop-up and the full-screen view --- */
+  function ensureViewer(V,opts,cb){
+    if(V.viewer){ cb(); return; }
+    if(V.state===2){ V.root.classList.add('fail'); return; }
+    import('./vendor/viewer.js?v='+VER).then(function(m){
+      var o={autoRotate:true,base:'./vendor/',floorSize:7,dir:DEFDIR,onLoad:function(){ V.root.classList.add('ready'); }};
+      for(var k in opts) o[k]=opts[k];
+      try{ V.viewer=m.createViewer(V.canvas,o); }catch(e){ V.state=2; V.root.classList.add('fail'); return; }
+      V.canvas.addEventListener('pointerdown',function(){ V.root.classList.add('touched'); });
+      cb();
+    }).catch(function(){ V.state=2; V.root.classList.add('fail'); });
+  }
+  function loadModel(V,name){
+    V.model=name; V.root.classList.remove('ready');
+    var go=function(b64){ if(V.model!==name) return; V.viewer.load(b64); };
+    if(modelCache[name]) go(modelCache[name]);
+    else fetch('models/'+name+'.glb?v='+VER).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(buf){ modelCache[name]=buf; go(buf); }).catch(function(){ V.root.classList.add('fail'); });
+  }
+  function applyChoices(V,cfg){
+    if(!V.viewer) return;
+    cfg.groups.forEach(function(g){ V.viewer.setFinish(g.role,finishOf(cfg,g)); });
+    if(!cfg.groups.some(function(g){return g.role==='WHITE';})) V.viewer.setFinish('WHITE',{color:'#f1efeb',rough:0.35});
+    V.viewer.setFinish('SCREEN',{color:'#0b0f14',rough:0.12,metal:0.3}); V.viewer.setFinish('CHROME',{color:'#cfcfcd',metal:1,rough:0.28}); V.viewer.setFinish('BOARD',{color:'#f7f7f5',rough:0.1}); V.viewer.setFinish('GLASS',{color:'#d8e6e8',rough:0.04,metal:0.1,opacity:0.42});
+  }
+  function showModel(V,cfg){
+    applyChoices(V,cfg); V.viewer.setDir(cfg.dir||DEFDIR); V.viewer.start(); V.viewer.resize();
+    var name=modelName(cfg);
+    if (V.model!==name || !V.viewer.isLoaded()) loadModel(V,name); else { V.root.classList.add('ready'); V.viewer.pop(); }
+  }
+
+  /* --- "View in 3D" buttons on the pages --- */
+  var ctas={}, syncTimer=0;
+  Object.keys(CFG).forEach(function(p){
+    p=parseInt(p,10);
+    var b=el('button','cta',document.body,'<i></i><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>View in 3D</span>');
+    b.setAttribute('aria-label','Show '+CFG[p].title+' in 3D on this page');
+    b.addEventListener('click',function(e){ e.stopPropagation(); b.classList.add('seen'); ipopOpen(p); });
+    ctas[p]=b;
+  });
+  function ctaPlace(){
+    Object.keys(ctas).forEach(function(p){ var b=ctas[p]; if(!b.classList.contains('on')) return;
+      var r=pageImg(parseInt(p,10)).getBoundingClientRect();
+      b.style.left=(r.left+r.width*0.5)+'px'; b.style.top=(r.top+r.height*0.915)+'px'; });
+  }
+
+  /* --- in-page pop-up (one instance, moves to whichever page is active) --- */
+  var ipop=el('div','ipop',document.body); ipop.setAttribute('aria-label','3D configurator');
+  el('div','bg',ipop); var ipCanvas=el('canvas','',ipop); el('div','ld',ipop); var ipUI=el('div','ui',ipop);
+  VI={canvas:ipCanvas,viewer:null,state:0,model:'',root:ipop};
+  var popPage=0, popShown=false, popCfg=null, toastT=0;
+  function toast(txt,sticky){ var t=ipUI.querySelector('.ptoast'); if(!t) return; t.textContent=txt; t.classList.add('show'); clearTimeout(toastT); if(!sticky) toastT=setTimeout(function(){ t.classList.remove('show'); },1600); }
+  function famOf(o){ return (o[2]&&o[2].fam)||'Colour'; }
+  function famsOf(opts){ var r=[]; opts.forEach(function(o){ var f=famOf(o); if(r.indexOf(f)<0) r.push(f); }); return r; }
+  function swStyle(b,o){ b.style.backgroundColor=o[1]; b.style.backgroundImage=o[3]?'url('+o[3]+')':'none'; }
+  function buildGrid(host,cfg,g,onPick,tabHost){
+    host.innerHTML=''; var fams=famsOf(g.opts), ci=choice[cfg.key+':'+g.role]||0, cur=famOf(g.opts[ci]), act=host.dataset.fam||cur; if(fams.indexOf(act)<0) act=cur;
+    if(tabHost){ var old=tabHost.querySelector('.tabs'); if(old) old.remove(); }
+    if(fams.length>1){ var tb=el('div','tabs'); if(tabHost) tabHost.insertBefore(tb,tabHost.querySelector('em')); else host.appendChild(tb); fams.forEach(function(f){ var n=g.opts.filter(function(o){return famOf(o)===f;}).length; var t=el('button','',tb,f+'<span>'+n+'</span>'); if(f===act) t.classList.add('on'); t.addEventListener('click',function(){ host.dataset.fam=f; buildGrid(host,cfg,g,onPick,tabHost); }); }); }
+    var gr=el('div','tgrid',host);
+    g.opts.forEach(function(o,i){ if(fams.length>1&&famOf(o)!==act) return; var b=el('button','',gr); swStyle(b,o); b.title=o[0]; b.setAttribute('aria-label',o[0]); b.dataset.i=i; if(i===ci) b.classList.add('on');
+      b.addEventListener('click',function(){ choice[cfg.key+':'+g.role]=i; markGrid(host,cfg,g); onPick(o,i); }); });
+  }
+  function markGrid(host,cfg,g){ var ci=choice[cfg.key+':'+g.role]||0; host.querySelectorAll('.tgrid button').forEach(function(b){ b.classList.toggle('on',+b.dataset.i===ci); }); }
+  var trayG=-1;
+  function trayOpen(cfg,gi){ var tray=$('ipTray'); if(!tray) return; if(tray.classList.contains('on')&&trayG===gi){ trayClose(); return; }
+    trayG=gi; tray.dataset.fam=''; tray.classList.add('on'); ipop.classList.add('tray'); trayRender(cfg); ipopRefresh(cfg); }
+  function trayClose(){ var tray=$('ipTray'); if(tray) tray.classList.remove('on'); ipop.classList.remove('tray'); trayG=-1; if(popCfg) ipopRefresh(popCfg); }
+  function trayRender(cfg){ var tray=$('ipTray'), g=cfg.groups[trayG]; if(!tray||!g) return; tray.innerHTML='';
+    var th=el('div','th',tray,'<b>'+g.t+'</b><em></em>'); var x=el('button','',th,'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'); x.title='Close'; x.addEventListener('click',trayClose);
+    var host=el('div','swh',tray); host.dataset.fam=tray.dataset.fam||'';
+    function upd(){ th.querySelector('em').textContent=g.opts[choice[cfg.key+':'+g.role]||0][0]; }
+    buildGrid(host,cfg,g,function(o){ upd(); ipopRefresh(cfg); applyChoices(VI,cfg); toast(g.t+' · '+o[0]); });
+    host.addEventListener('wheel',function(e){ var gr=host.querySelector('.tgrid'); if(gr&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){ gr.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
+    var gr=host.querySelector('.tgrid'), on=gr&&gr.querySelector('button.on'); if(on) gr.scrollLeft=Math.max(0,on.offsetLeft-gr.clientWidth/2+17);
+    upd(); }
+  function ipopBuild(cfg){
+    ipUI.innerHTML='';
+    var top=el('div','ptop',ipUI);
+    var ex=el('button','pb pill',top,'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'); ex.title='Open full screen'; ex.setAttribute('aria-label','Open full screen');
+    ex.addEventListener('click',function(){ openConf(popPage); });
+    var cl=el('button','pb pill',top,'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'); cl.title='Back to the page'; cl.setAttribute('aria-label','Close 3D view');
+    cl.addEventListener('click',ipopClose);
+    var dots=el('div','pdots pill',ipUI); trayG=-1; ipop.classList.remove('tray');
+    cfg.groups.forEach(function(g,gi){ var b=el('button','gsw',dots); b.dataset.g=gi; b.title=g.t; b.setAttribute('aria-label',g.t); b.addEventListener('click',function(){ trayOpen(cfg,gi); }); });
+    var tray=el('div','ptray',ipUI); tray.id='ipTray';
+    ipop.classList.toggle('hasbot',!!(cfg.variants||cfg.lid));
+    if (cfg.variants||cfg.lid){
+      var bot=el('div','pbot pill',ipUI);
+      if (cfg.lid){ var lb=el('button','lid',bot,''); lb.id='ipLid'; lb.addEventListener('click',function(){ if(!VI.viewer||!VI.viewer.isLoaded()) return; VI.viewer.toggle(); ipopRefresh(cfg); }); }
+      if (cfg.variants) cfg.variants.forEach(function(v,i){ var b=el('button','',bot,(v.i||'')+'<span>'+v.n+'</span>'); b.title=v.n+' — '+v.s; b.setAttribute('aria-label',v.n);
+        b.addEventListener('click',function(){ choice[cfg.key+':var']=i; ipopRefresh(cfg); loadModel(VI,v.m); toast('Style · '+v.n); }); });
+    }
+    el('div','ptoast pill',ipUI);
+    ipopRefresh(cfg);
+  }
+  function ipopRefresh(cfg){
+    var vi=choice[cfg.key+':var']||0;
+    ipUI.querySelectorAll('.pbot button:not(.lid)').forEach(function(b,i){ b.classList.toggle('on',i===vi); });
+    cfg.groups.forEach(function(g,gi){ var ci=choice[cfg.key+':'+g.role]||0, hide=(g.only && [].concat(g.only).indexOf(cfg.variants[vi].m)<0);
+      var b=ipUI.querySelector('.pdots [data-g="'+gi+'"]'); if(b){ b.style.display=hide?'none':''; swStyle(b,g.opts[ci]); b.title=g.t+' · '+g.opts[ci][0]; b.classList.toggle('open',trayG===gi); }
+      if(hide&&trayG===gi){ var tr=$('ipTray'); if(tr) tr.classList.remove('on'); ipop.classList.remove('tray'); trayG=-1; } });
+    var lb=$('ipLid'); if(lb){ var open=VI.viewer&&VI.viewer.isOpen(), T=cfg.lidT||['Close the top','Open the top']; lb.innerHTML=(open?'<svg viewBox="0 0 24 24"><path d="M4 14h16v5H4zM4 14l3-5h10l3 5"/></svg><span>'+T[0]+'</span>':'<svg viewBox="0 0 24 24"><path d="M4 14h16v5H4zM4 14l3-9h10"/></svg><span>'+T[1]+'</span>'); lb.style.display=(cfg.variants&&!cfg.variants[vi].a)?'none':''; }
+  }
+  function ipopPlace(){
+    if(!popPage) return; var r=pageImg(popPage).getBoundingClientRect(), b=CFG[popPage].box;
+    ipop.style.left=(r.left+b[0]*r.width)+'px'; ipop.style.top=(r.top+b[1]*r.height)+'px'; ipop.style.width=(b[2]*r.width)+'px'; ipop.style.height=(b[3]*r.height)+'px';
+    ipop.classList.toggle('wide',b[2]*r.width>520);
+    if(VI.viewer) VI.viewer.resize();
+  }
+  function ipopShow(){
+    var cfg=CFG[popPage]; ipopPlace(); popShown=true; ipop.classList.add('on');
+    ensureViewer(VI,{fitLimit:[0.9,0.86],onLoad:function(){ ipop.classList.add('ready'); if(popCfg) ipopRefresh(popCfg); if(!ipop.classList.contains('touched')) toast('Drag to rotate',true); }},function(){ if(popShown&&popPage) { ipopRefresh(cfg); showModel(VI,cfg); } });
+  }
+  function ipopHide(){ popShown=false; ipop.classList.remove('on'); if(VI.viewer) VI.viewer.stop(); }
+  function ipopOpen(p){ popPage=p; popCfg=CFG[p]; initChoices(popCfg); ipopBuild(popCfg); popSync(0); }
+  function ipopClose(){ ipopHide(); popPage=0; popSync(0); }
+  ipCanvas.addEventListener('pointerdown',function(){ var t=ipUI.querySelector('.ptoast'); if(t) t.classList.remove('show'); });
+
+  /* --- what is shown on the current spread: buttons, pop-up or nothing --- */
+  function popSync(delay){
+    clearTimeout(syncTimer);
+    var blocked=(zoomOn||confOn||drawer.classList.contains('on')), vis=blocked? [] : visiblePages();
+    var popVisible = popPage && vis.indexOf(popPage)>-1;
+    Object.keys(ctas).forEach(function(p){ p=parseInt(p,10); if(vis.indexOf(p)<0 || p===popPage) ctas[p].classList.remove('on'); });
+    if(!popVisible) ipopHide();
+    var show=function(){
+      vis.forEach(function(p){ if(ctas[p] && p!==popPage) ctas[p].classList.add('on'); }); ctaPlace();
+      if(popVisible) ipopShow();
+    };
+    if(delay) syncTimer=setTimeout(show,delay); else show();
+  }
+  var ctaSync=popSync;
+
+  /* --- full-screen view --- */
+  function buildPanel(cfg){
+    cPanel.innerHTML='';
+    if (cfg.variants){
+      var g0=el('div','grp',cPanel); el('h3','',g0,'Style <em id="varName"></em>'); var ch=el('div','chips',g0);
+      cfg.variants.forEach(function(v,i){
+        var b=el('button','',ch,(v.i||'')+'<div>'+v.n+'<span>'+v.s+'</span></div>');
+        b.addEventListener('click',function(){ choice[cfg.key+':var']=i; refreshPanel(cfg); loadModel(VO,v.m); });
+      });
+    }
+    cfg.groups.forEach(function(g){
+      var gp=el('div','grp',cPanel); gp.dataset.only=g.only||''; el('h3','',gp,g.t+' <em></em>'); var sw=el('div','swh',gp);
+      buildGrid(sw,cfg,g,function(){ refreshPanel(cfg); applyChoices(VO,cfg); });
+    });
+    if (cfg.lid){
+      var gl=el('div','grp',cPanel); el('h3','',gl,cfg.lidH||'Hidden storage');
+      var b=el('button','act',gl,''); b.id='lidBtn';
+      b.addEventListener('click',function(){ if(!VO.viewer||!VO.viewer.isLoaded()) return; VO.viewer.toggle(); setLidBtn(); });
+    }
+    el('p','note',cPanel,cfg.note);
+    refreshPanel(cfg);
+  }
+  function setLidBtn(){ var b=$('lidBtn'); if(!b) return; var cfg=curCfg, open=VO.viewer&&VO.viewer.isOpen(), T=(cfg&&cfg.lidT)||['Close the top','Open the top']; b.innerHTML=(open?'<svg viewBox="0 0 24 24"><path d="M4 14h16v5H4zM4 14l3-5h10l3 5"/></svg>'+T[0]:'<svg viewBox="0 0 24 24"><path d="M4 14h16v5H4zM4 14l3-9h10"/></svg>'+T[1]); var vi=cfg?(choice[cfg.key+':var']||0):0; b.parentNode.style.display=(cfg&&cfg.variants&&!cfg.variants[vi].a)?'none':''; }
+  function refreshPanel(cfg){
+    var vi=choice[cfg.key+':var']||0;
+    if (cfg.variants){ cPanel.querySelectorAll('.chips button').forEach(function(b,i){ b.classList.toggle('on',i===vi); }); var vn=$('varName'); if(vn) vn.textContent=cfg.variants[vi].n; }
+    var grps=cPanel.querySelectorAll('.grp[data-only]');
+    cfg.groups.forEach(function(g,gi){ var gp=grps[gi]; var ci=choice[cfg.key+':'+g.role]||0;
+      gp.querySelector('em').textContent=g.opts[ci][0];
+      markGrid(gp,cfg,g);
+      gp.style.display=(g.only && [].concat(g.only).indexOf(cfg.variants[vi].m)<0)?'none':''; });
+    setLidBtn();
+  }
+  function openConf(p){
+    var cfg=CFG[p]; if(!cfg) return; curCfg=cfg; initChoices(cfg);
+    $('cTitle').textContent=cfg.title; $('cSub').innerHTML='Design <b>'+cfg.designer+'</b> · 360° configurator';
+    buildPanel(cfg);
+    conf.classList.add('on'); conf.setAttribute('aria-hidden','false'); confOn=true; closeDrawer(); popSync(0);
+    ensureViewer(VO,{},function(){ showModel(VO,cfg); });
+  }
+  function closeConf(){ conf.classList.remove('on'); conf.setAttribute('aria-hidden','true'); confOn=false; if(VO.viewer) VO.viewer.stop(); popSync(150); }
+  $('cClose').addEventListener('click',closeConf);
+  conf.querySelector('.cback').addEventListener('click',closeConf);
+  window.addEventListener('resize',function(){ ctaPlace(); ipopPlace(); if(VO.viewer&&confOn) VO.viewer.resize(); });
+
+  /* ----- start ----- */
+  var startPage=readHash()||1;
+  window.addEventListener('resize',function(){ layout(); });
+  buildTicks();
+  layout();
+  if (startPage>1) goPage(startPage), render(true);
+  render(true);
+  loadAround();
+  var shEl=sheets[Math.ceil(startPage/2)-1]; var first=(startPage%2)? shEl.front : shEl.back;
+  var shown=false;
+  function show(){ if(shown) return; shown=true; stage.classList.add('ready'); if(!hintGone) setTimeout(function(){ if(!hintGone) hint.classList.add('show'); setTimeout(hideHint,6500); },1600); }
+  if (first.decode) first.decode().then(show,show); else first.addEventListener('load',show);
+  setTimeout(show,2500);
+})();
+</script>
+</body>
+</html>
